@@ -1,0 +1,1906 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>חרבות וכשפים – ניהול דפי דמות</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@300;400;500;700;900&family=Alef:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+/* ===== CSS VARIABLES ===== */
+:root {
+  --parchment: #f4e8c1;
+  --parchment-dark: #e8d5a3;
+  --parchment-darker: #d4bc80;
+  --ink: #2c1810;
+  --ink-light: #4a2e1c;
+  --ink-faint: #7a5c3e;
+  --red-ink: #8b1a1a;
+  --gold: #c8a84b;
+  --gold-dark: #a07830;
+  --border: #8b6914;
+  --shadow: rgba(44,24,16,0.3);
+  --bg: #1a0f08;
+  --card-bg: #f9f0d8;
+  --input-bg: rgba(255,255,255,0.6);
+  --font-main: 'Frank Ruhl Libre', 'Alef', serif;
+  --font-ui: 'Alef', sans-serif;
+}
+
+[data-theme="dark"] {
+  --parchment: #1e1208;
+  --parchment-dark: #2a1a0e;
+  --parchment-darker: #160c04;
+  --ink: #e8d5a3;
+  --ink-light: #c8a84b;
+  --ink-faint: #a08060;
+  --red-ink: #e05050;
+  --gold: #c8a84b;
+  --gold-dark: #e8c870;
+  --border: #5a4010;
+  --shadow: rgba(0,0,0,0.6);
+  --bg: #0a0604;
+  --card-bg: #1a1008;
+  --input-bg: rgba(255,255,255,0.08);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-main);
+  background-color: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23c8a84b' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--parchment-darker); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+/* ===== HEADER ===== */
+#app-header {
+  background: linear-gradient(135deg, var(--bg) 0%, #2c1810 50%, var(--bg) 100%);
+  border-bottom: 3px solid var(--gold);
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 4px 20px var(--shadow);
+}
+
+.header-title {
+  color: var(--gold);
+  font-size: 1.6rem;
+  font-weight: 700;
+  text-shadow: 0 0 20px rgba(200,168,75,0.5);
+  letter-spacing: 1px;
+}
+
+.header-subtitle {
+  color: var(--parchment-dark);
+  font-size: 0.75rem;
+  opacity: 0.8;
+}
+
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-icon {
+  background: none;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  transition: all 0.2s;
+}
+.btn-icon:hover { background: var(--gold); color: var(--bg); }
+
+.btn-dice {
+  background: linear-gradient(135deg, #8b1a1a, #c0392b);
+  border: 2px solid var(--gold);
+  color: var(--gold);
+  padding: 6px 14px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s;
+}
+.btn-dice:hover { transform: scale(1.05); box-shadow: 0 0 10px rgba(200,168,75,0.5); }
+
+/* ===== SCREENS ===== */
+.screen { display: none; min-height: calc(100vh - 60px); }
+.screen.active { display: block; }
+
+/* ===== LOGIN SCREEN ===== */
+#screen-login {
+  display: none;
+  justify-content: center;
+  align-items: center;
+  padding: 40px 20px;
+  background: radial-gradient(ellipse at center, #2c1810 0%, #0a0604 100%);
+}
+#screen-login.active {
+  display: flex;
+}
+
+.login-box {
+  background: var(--parchment);
+  border: 3px solid var(--gold);
+  border-radius: 12px;
+  padding: 40px;
+  max-width: 420px;
+  width: 100%;
+  box-shadow: 0 0 60px rgba(200,168,75,0.3), inset 0 0 30px rgba(200,168,75,0.05);
+  position: relative;
+  overflow: hidden;
+}
+
+.login-box::before {
+  content: '⚔';
+  position: absolute;
+  top: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 3rem;
+  color: var(--gold);
+  text-shadow: 0 0 20px var(--gold);
+}
+
+.login-title {
+  text-align: center;
+  margin-top: 20px;
+  margin-bottom: 8px;
+  font-size: 2rem;
+  font-weight: 900;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.login-subtitle {
+  text-align: center;
+  color: var(--ink-faint);
+  font-size: 0.9rem;
+  margin-bottom: 30px;
+}
+
+.ornament {
+  text-align: center;
+  color: var(--gold);
+  font-size: 1.2rem;
+  margin: 10px 0 20px;
+  letter-spacing: 8px;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--ink-light);
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 10px 14px;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  background: var(--input-bg);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  transition: border-color 0.2s;
+}
+.form-group input:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 8px rgba(200,168,75,0.3);
+}
+
+.btn-primary {
+  width: 100%;
+  padding: 12px;
+  background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+  border: none;
+  border-radius: 8px;
+  color: var(--bg);
+  font-family: var(--font-main);
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 4px 15px rgba(200,168,75,0.4);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(200,168,75,0.5); }
+.btn-primary:active { transform: translateY(0); }
+
+/* ===== DASHBOARD SCREEN ===== */
+#screen-dashboard {
+  padding: 30px 24px;
+  background: var(--parchment-darker);
+  background-image: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%238b6914' fill-opacity='0.08'%3E%3Cpath d='M0 40L40 0H20L0 20M40 40V20L20 40'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+
+.dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.dashboard-title {
+  font-size: 1.5rem;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.dashboard-info {
+  font-size: 0.85rem;
+  color: var(--ink-faint);
+  margin-top: 4px;
+}
+
+.btn-new-char {
+  background: linear-gradient(135deg, #2c1810, #4a2e1c);
+  border: 2px solid var(--gold);
+  color: var(--gold);
+  padding: 10px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  font-weight: 700;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn-new-char:hover { background: var(--gold); color: var(--bg); transform: translateY(-2px); }
+
+.characters-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 20px;
+}
+
+.character-card {
+  background: var(--card-bg);
+  border: 2px solid var(--parchment-darker);
+  border-radius: 10px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.25s;
+  box-shadow: 0 4px 15px var(--shadow);
+  position: relative;
+}
+.character-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--gold);
+  box-shadow: 0 8px 30px var(--shadow);
+}
+
+.card-image {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  background: linear-gradient(135deg, #2c1810, #1a0f08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 4rem;
+  color: var(--gold);
+  text-shadow: 0 0 20px rgba(200,168,75,0.5);
+}
+.card-image img { width: 100%; height: 100%; object-fit: cover; }
+
+.card-body {
+  padding: 16px;
+}
+
+.card-name {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+
+.card-type {
+  font-size: 0.85rem;
+  color: var(--ink-faint);
+  margin-bottom: 8px;
+}
+
+.card-meta {
+  display: flex;
+  gap: 12px;
+  font-size: 0.8rem;
+  color: var(--ink-faint);
+  flex-wrap: wrap;
+}
+
+.card-meta span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.card-actions {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: flex;
+  gap: 6px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.character-card:hover .card-actions { opacity: 1; }
+
+.btn-card-action {
+  background: rgba(0,0,0,0.7);
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  transition: all 0.2s;
+}
+.btn-card-action:hover { background: var(--gold); color: var(--bg); }
+.btn-card-action.danger:hover { background: var(--red-ink); border-color: var(--red-ink); color: white; }
+
+.card-owner-badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: var(--gold);
+  color: var(--bg);
+  font-size: 0.65rem;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-weight: 700;
+}
+
+.empty-state {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--ink-faint);
+}
+.empty-state .empty-icon { font-size: 4rem; margin-bottom: 16px; }
+.empty-state p { font-size: 1.1rem; margin-bottom: 8px; }
+
+/* ===== CHARACTER SHEET SCREEN ===== */
+#screen-sheet {
+  background: var(--parchment);
+  padding: 0;
+}
+
+.sheet-toolbar {
+  background: linear-gradient(135deg, #2c1810, #1a0f08);
+  border-bottom: 2px solid var(--gold);
+  padding: 10px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  position: sticky;
+  top: 60px;
+  z-index: 90;
+}
+
+.sheet-toolbar-left { display: flex; gap: 8px; align-items: center; }
+.sheet-toolbar-right { display: flex; gap: 8px; align-items: center; }
+
+.btn-back {
+  background: none;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  padding: 6px 14px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn-back:hover { background: var(--gold); color: var(--bg); }
+
+.btn-save {
+  background: linear-gradient(135deg, #1a5c1a, #2a8c2a);
+  border: 2px solid #4caf50;
+  color: #c8ffc8;
+  padding: 7px 18px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  font-weight: 700;
+  transition: all 0.2s;
+}
+.btn-save:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(76,175,80,0.4); }
+
+.btn-edit-mode {
+  background: linear-gradient(135deg, #1a3c8c, #2a5cdc);
+  border: 2px solid #5c8cff;
+  color: #c8d8ff;
+  padding: 7px 18px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  font-weight: 700;
+  transition: all 0.2s;
+}
+.btn-edit-mode:hover { transform: translateY(-2px); }
+
+.btn-print {
+  background: none;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  padding: 6px 14px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn-print:hover { background: var(--gold); color: var(--bg); }
+
+/* ===== SHEET CONTENT ===== */
+.sheet-page {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 30px 30px;
+  background: var(--parchment);
+  position: relative;
+}
+
+.sheet-page::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-image:
+    repeating-linear-gradient(
+      transparent,
+      transparent 27px,
+      rgba(139,105,20,0.1) 27px,
+      rgba(139,105,20,0.1) 28px
+    );
+  pointer-events: none;
+}
+
+.sheet-page-break {
+  border-top: 3px dashed var(--parchment-darker);
+  margin: 40px 0;
+  position: relative;
+}
+.sheet-page-break::after {
+  content: '— עמוד 2 —';
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--parchment);
+  padding: 0 12px;
+  color: var(--ink-faint);
+  font-size: 0.8rem;
+}
+
+/* Sheet title */
+.sheet-main-title {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.sheet-game-title {
+  font-size: 2.2rem;
+  font-weight: 900;
+  color: var(--red-ink);
+  text-shadow: 1px 1px 0 var(--parchment-dark);
+  letter-spacing: 2px;
+}
+
+.sheet-subtitle {
+  font-size: 1rem;
+  color: var(--ink-faint);
+  margin-top: 4px;
+}
+
+.sheet-divider {
+  border: none;
+  border-top: 2px solid var(--border);
+  margin: 4px 0 16px;
+  position: relative;
+}
+.sheet-divider::before,
+.sheet-divider::after {
+  content: '✦';
+  position: absolute;
+  top: -10px;
+  color: var(--gold);
+  font-size: 0.8rem;
+  background: var(--parchment);
+  padding: 0 4px;
+}
+.sheet-divider::before { right: 20px; }
+.sheet-divider::after { left: 20px; }
+
+/* Section titles */
+.section-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--red-ink);
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 4px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.section-title::before { content: '◆'; color: var(--gold); font-size: 0.7rem; }
+
+/* Field rows */
+.field-row {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.field-group {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex: 1;
+  min-width: 140px;
+}
+
+.field-label {
+  font-size: 0.8rem;
+  color: var(--ink-faint);
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.field-value {
+  border-bottom: 1px solid var(--border);
+  flex: 1;
+  min-height: 22px;
+  color: var(--ink);
+  font-size: 0.95rem;
+  padding: 1px 4px;
+  min-width: 60px;
+}
+
+/* Editable inputs */
+.sheet-input {
+  border: none;
+  border-bottom: 2px solid var(--gold);
+  background: var(--input-bg);
+  color: var(--ink);
+  font-family: var(--font-main);
+  font-size: 0.95rem;
+  padding: 2px 6px;
+  width: 100%;
+  transition: all 0.2s;
+  border-radius: 2px;
+}
+.sheet-input:focus {
+  outline: none;
+  background: rgba(200,168,75,0.1);
+  box-shadow: 0 2px 8px rgba(200,168,75,0.2);
+}
+
+.sheet-textarea {
+  border: 2px solid var(--border);
+  background: var(--input-bg);
+  color: var(--ink);
+  font-family: var(--font-main);
+  font-size: 0.9rem;
+  padding: 8px;
+  width: 100%;
+  min-height: 80px;
+  resize: vertical;
+  border-radius: 6px;
+  transition: all 0.2s;
+}
+.sheet-textarea:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 8px rgba(200,168,75,0.2);
+}
+
+/* READ MODE — static values */
+.read-mode .sheet-input,
+.read-mode .sheet-textarea {
+  border: none;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  resize: none;
+  cursor: default;
+  pointer-events: none;
+}
+.read-mode .sheet-textarea {
+  border: none;
+  border-bottom: 1px solid var(--border);
+  background: rgba(200,168,75,0.05);
+}
+
+/* ===== ATTRIBUTES TABLE ===== */
+.attributes-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+  margin-bottom: 16px;
+}
+
+.attributes-table th {
+  background: linear-gradient(135deg, #2c1810, #4a2e1c);
+  color: var(--gold);
+  padding: 6px 8px;
+  text-align: center;
+  font-size: 0.75rem;
+  border: 1px solid var(--border);
+  font-weight: 700;
+}
+
+.attributes-table td {
+  border: 1px solid var(--parchment-darker);
+  padding: 4px 6px;
+  text-align: center;
+  background: rgba(255,255,255,0.3);
+}
+
+.attributes-table tr:nth-child(even) td {
+  background: rgba(200,168,75,0.08);
+}
+
+.attributes-table td:first-child {
+  font-weight: 700;
+  color: var(--ink-light);
+  text-align: right;
+  background: var(--parchment-dark);
+}
+
+.attr-input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  text-align: center;
+  font-family: var(--font-main);
+  font-size: 0.85rem;
+  color: var(--ink);
+  padding: 2px;
+}
+.attr-input:focus { outline: 1px solid var(--gold); background: rgba(200,168,75,0.1); }
+.read-mode .attr-input { pointer-events: none; }
+
+/* ===== WEAPONS TABLE ===== */
+.weapons-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+  margin-bottom: 12px;
+}
+
+.weapons-table th {
+  background: linear-gradient(135deg, #2c1810, #4a2e1c);
+  color: var(--gold);
+  padding: 6px 8px;
+  font-size: 0.75rem;
+  border: 1px solid var(--border);
+  font-weight: 700;
+}
+
+.weapons-table td {
+  border: 1px solid var(--parchment-darker);
+  padding: 3px 4px;
+  background: rgba(255,255,255,0.2);
+}
+
+.weapons-table tr:nth-child(even) td {
+  background: rgba(200,168,75,0.05);
+}
+
+.weapon-input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  font-family: var(--font-main);
+  font-size: 0.82rem;
+  color: var(--ink);
+  padding: 2px 4px;
+}
+.weapon-input:focus { outline: 1px solid var(--gold); background: rgba(200,168,75,0.1); }
+.read-mode .weapon-input { pointer-events: none; }
+
+/* ===== COMBAT/SAVING THROWS ===== */
+.combat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.combat-box {
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  text-align: center;
+  background: rgba(255,255,255,0.2);
+}
+
+.combat-box-label {
+  background: linear-gradient(135deg, #2c1810, #4a2e1c);
+  color: var(--gold);
+  font-size: 0.7rem;
+  padding: 4px 6px;
+  font-weight: 700;
+}
+
+.combat-box-value {
+  padding: 6px;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.combat-input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  text-align: center;
+  font-family: var(--font-main);
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--ink);
+  padding: 4px;
+}
+.combat-input:focus { outline: 1px solid var(--gold); background: rgba(200,168,75,0.1); }
+.read-mode .combat-input { pointer-events: none; }
+
+/* ===== BOTTOM VALUES ===== */
+.bottom-values {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  margin: 20px 0;
+  flex-wrap: wrap;
+}
+
+.bottom-value-box {
+  border: 3px double var(--border);
+  border-radius: 8px;
+  padding: 10px 20px;
+  text-align: center;
+  min-width: 100px;
+  background: var(--parchment-dark);
+}
+
+.bottom-value-label {
+  font-size: 0.75rem;
+  color: var(--ink-faint);
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.bottom-value-num {
+  font-size: 1.6rem;
+  font-weight: 900;
+  color: var(--red-ink);
+}
+
+/* ===== CHARACTER IMAGE ===== */
+.char-image-container {
+  float: left;
+  margin: 0 16px 16px 0;
+  width: 140px;
+  text-align: center;
+}
+[dir="rtl"] .char-image-container {
+  float: right;
+  margin: 0 0 16px 16px;
+}
+
+.char-image {
+  width: 140px;
+  height: 180px;
+  object-fit: cover;
+  border: 3px solid var(--border);
+  border-radius: 8px;
+  display: block;
+  background: linear-gradient(135deg, #2c1810, #1a0f08);
+  cursor: pointer;
+  position: relative;
+}
+
+.char-image-placeholder {
+  width: 140px;
+  height: 180px;
+  border: 3px dashed var(--border);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--ink-faint);
+  font-size: 0.75rem;
+  gap: 6px;
+  transition: all 0.2s;
+  background: rgba(200,168,75,0.05);
+}
+.char-image-placeholder:hover { border-color: var(--gold); color: var(--gold); }
+.char-image-placeholder .upload-icon { font-size: 2rem; }
+
+/* ===== MODAL ===== */
+.modal-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.7);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+}
+.modal-overlay.open { display: flex; }
+
+.modal-box {
+  background: var(--parchment);
+  border: 3px solid var(--gold);
+  border-radius: 12px;
+  padding: 30px;
+  max-width: 400px;
+  width: 100%;
+  box-shadow: 0 0 60px rgba(200,168,75,0.4);
+}
+
+.modal-title {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+.btn-confirm-delete {
+  background: linear-gradient(135deg, #8b1a1a, #c0392b);
+  border: 2px solid #e05050;
+  color: white;
+  padding: 8px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  transition: all 0.2s;
+}
+.btn-cancel {
+  background: none;
+  border: 2px solid var(--border);
+  color: var(--ink);
+  padding: 8px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  transition: all 0.2s;
+}
+.btn-cancel:hover { background: var(--parchment-dark); }
+
+/* ===== TOAST ===== */
+.toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: linear-gradient(135deg, #2c1810, #1a0f08);
+  border: 2px solid var(--gold);
+  color: var(--gold);
+  padding: 12px 24px;
+  border-radius: 30px;
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  z-index: 9999;
+  transition: transform 0.3s ease;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+.toast.success { border-color: #4caf50; color: #c8ffc8; }
+.toast.error { border-color: var(--red-ink); color: #ffc8c8; }
+
+/* ===== LOADING ===== */
+.loading-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.8);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  flex-direction: column;
+  gap: 16px;
+}
+.loading-overlay.show { display: flex; }
+.loading-spinner {
+  width: 50px;
+  height: 50px;
+  border: 4px solid var(--parchment-darker);
+  border-top-color: var(--gold);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-text { color: var(--gold); font-size: 1rem; }
+
+/* ===== LANGUAGE TOGGLE ===== */
+[data-lang="en"] .he { display: none; }
+[data-lang="he"] .en { display: none; }
+
+/* ===== TWO-COLUMN LAYOUT ===== */
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.three-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 16px;
+}
+
+/* ===== PRINT STYLES ===== */
+@media print {
+  body { background: white !important; }
+  #app-header, .sheet-toolbar, .card-actions { display: none !important; }
+  .sheet-page {
+    max-width: 100% !important;
+    padding: 15px !important;
+    background: white !important;
+  }
+  .sheet-page::before { display: none; }
+  .sheet-input, .sheet-textarea, .attr-input, .weapon-input, .combat-input {
+    border-bottom: 1px solid #ccc !important;
+    background: transparent !important;
+  }
+  .attributes-table th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .section-title { color: #8b1a1a !important; }
+  .sheet-game-title { color: #8b1a1a !important; }
+}
+
+/* ===== MOBILE ===== */
+@media (max-width: 640px) {
+  .header-title { font-size: 1.1rem; }
+  .login-box { padding: 24px 20px; }
+  .login-title { font-size: 1.5rem; }
+  .sheet-page { padding: 16px 12px; }
+  .two-col, .three-col { grid-template-columns: 1fr; }
+  .characters-grid { grid-template-columns: 1fr; }
+  .attributes-table { font-size: 0.7rem; }
+  .combat-grid { grid-template-columns: repeat(2, 1fr); }
+  .char-image-container { float: none; margin: 0 auto 16px; }
+}
+</style>
+</head>
+<body data-theme="light" data-lang="he">
+
+<!-- ===== LOADING OVERLAY ===== -->
+<div class="loading-overlay" id="loading">
+  <div class="loading-spinner"></div>
+  <div class="loading-text">טוען...</div>
+</div>
+
+<!-- ===== TOAST ===== -->
+<div class="toast" id="toast"></div>
+
+<!-- ===== DELETE MODAL ===== -->
+<div class="modal-overlay" id="delete-modal">
+  <div class="modal-box">
+    <div class="modal-title">
+      <span class="he">מחיקת דמות</span>
+      <span class="en">Delete Character</span>
+    </div>
+    <p style="text-align:center; color: var(--ink-faint); font-size:0.9rem;">
+      <span class="he">האם למחוק את הדמות לצמיתות?</span>
+      <span class="en">Permanently delete this character?</span>
+    </p>
+    <div class="modal-actions">
+      <button class="btn-confirm-delete" id="confirm-delete-btn">
+        <span class="he">מחק</span><span class="en">Delete</span>
+      </button>
+      <button class="btn-cancel" id="cancel-delete-btn">
+        <span class="he">ביטול</span><span class="en">Cancel</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== APP HEADER ===== -->
+<header id="app-header">
+  <div>
+    <div class="header-title">⚔ חרבות וכשפים</div>
+    <div class="header-subtitle">
+      <span class="he">ניהול דפי דמות</span>
+      <span class="en">Character Sheet Manager</span>
+    </div>
+  </div>
+  <div class="header-controls">
+    <a href="https://sagimoskovich.github.io/Dice-Roller/" target="_blank" class="btn-dice" title="מגלגל קוביות">
+      🎲 <span class="he">קוביות</span><span class="en">Dice</span>
+    </a>
+    <button class="btn-icon" id="theme-toggle" title="עיצוב">🌙</button>
+    <button class="btn-icon" id="lang-toggle" title="Language">EN</button>
+  </div>
+</header>
+
+<!-- ===== SCREEN 1: LOGIN ===== -->
+<div class="screen" id="screen-login">
+  <div class="login-box">
+    <div class="login-title">
+      <span class="he">חרבות וכשפים</span>
+      <span class="en">Swords &amp; Sorceries</span>
+    </div>
+    <div class="login-subtitle">
+      <span class="he">מערכת ניהול דפי דמות</span>
+      <span class="en">Character Sheet Management</span>
+    </div>
+    <div class="ornament">✦ ✦ ✦</div>
+
+    <div class="form-group">
+      <label for="input-player-name">
+        <span class="he">שם שחקן</span>
+        <span class="en">Player Name</span>
+      </label>
+      <input type="text" id="input-player-name" autocomplete="username"
+        placeholder="הכנס שם שחקן">
+    </div>
+
+    <div class="form-group">
+      <label for="input-group-code">
+        <span class="he">קוד קבוצה</span>
+        <span class="en">Group Code</span>
+      </label>
+      <input type="text" id="input-group-code" autocomplete="off"
+        placeholder="הכנס קוד שקיבלת מהמנחה">
+    </div>
+
+    <button class="btn-primary" id="login-btn">
+      <span class="he">🗡 כנס לקבוצה</span>
+      <span class="en">🗡 Enter Group</span>
+    </button>
+  </div>
+</div>
+
+<!-- ===== SCREEN 2: DASHBOARD ===== -->
+<div class="screen" id="screen-dashboard">
+  <div class="dashboard-header">
+    <div>
+      <div class="dashboard-title" id="dashboard-title">קבוצה</div>
+      <div class="dashboard-info" id="dashboard-info"></div>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <button class="btn-new-char" id="new-char-btn">
+        + <span class="he">דמות חדשה</span><span class="en">New Character</span>
+      </button>
+      <button class="btn-back" id="logout-btn" style="margin:0;">
+        <span class="he">← יציאה</span><span class="en">← Logout</span>
+      </button>
+    </div>
+  </div>
+  <div class="characters-grid" id="characters-grid">
+    <div class="empty-state">
+      <div class="empty-icon">📜</div>
+      <p class="he">אין דמויות בקבוצה זו עדיין.</p>
+      <p class="en">No characters in this group yet.</p>
+      <p class="he" style="font-size:0.85rem;">לחץ "דמות חדשה" כדי להתחיל!</p>
+      <p class="en" style="font-size:0.85rem;">Click "New Character" to start!</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SCREEN 3: CHARACTER SHEET ===== -->
+<div class="screen" id="screen-sheet">
+  <div class="sheet-toolbar">
+    <div class="sheet-toolbar-left">
+      <button class="btn-back" id="sheet-back-btn">
+        <span class="he">← חזרה</span><span class="en">← Back</span>
+      </button>
+      <button class="btn-edit-mode" id="edit-mode-btn" style="display:none;">
+        ✏ <span class="he">עריכה</span><span class="en">Edit</span>
+      </button>
+      <button class="btn-save" id="save-btn" style="display:none;">
+        💾 <span class="he">שמור</span><span class="en">Save</span>
+      </button>
+    </div>
+    <div class="sheet-toolbar-right">
+      <button class="btn-print" onclick="window.print()">
+        🖨 <span class="he">הדפסה</span><span class="en">Print</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- THE ACTUAL SHEET -->
+  <div class="sheet-page read-mode" id="sheet-content">
+
+    <!-- TITLE -->
+    <div class="sheet-main-title">
+      <div class="sheet-game-title">חרבות וכשפים</div>
+      <div class="sheet-subtitle">
+        <span class="he">דף דמות</span><span class="en">Character Sheet</span>
+      </div>
+      <hr class="sheet-divider" style="margin-top:12px;">
+    </div>
+
+    <!-- CHARACTER IMAGE + GENERAL INFO -->
+    <div style="overflow:hidden; margin-bottom: 20px;">
+
+      <!-- Image (floated) -->
+      <div class="char-image-container" id="image-container">
+        <div class="char-image-placeholder" id="image-placeholder">
+          <span class="upload-icon">🧙</span>
+          <span class="he" style="font-size:0.7rem;">לחץ להוספת תמונה</span>
+          <span class="en" style="font-size:0.7rem;">Click to add image</span>
+        </div>
+        <img id="char-image-display" class="char-image" style="display:none;" alt="character">
+        <input type="file" id="image-upload" accept="image/*" style="display:none;" onchange="handleImageUpload(event)">
+      </div>
+
+      <!-- General Info -->
+      <div>
+        <div class="section-title">
+          <span class="he">פרטים כלליים</span><span class="en">General Info</span>
+        </div>
+
+        <div class="field-row">
+          <div class="field-group" style="flex:2">
+            <span class="field-label he">שם הדמות:</span>
+            <span class="field-label en">Character Name:</span>
+            <input class="sheet-input" data-field="charName" placeholder="שם הדמות">
+          </div>
+          <div class="field-group" style="flex:1.5">
+            <span class="field-label he">סוג הדמות:</span>
+            <span class="field-label en">Class:</span>
+            <input class="sheet-input" data-field="charType" placeholder="לוחם, קוסם...">
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field-group">
+            <span class="field-label he">שם השחקן:</span>
+            <span class="field-label en">Player:</span>
+            <input class="sheet-input" data-field="playerName" placeholder="">
+          </div>
+          <div class="field-group">
+            <span class="field-label he">שם מנחה:</span>
+            <span class="field-label en">GM:</span>
+            <input class="sheet-input" data-field="gmName" placeholder="">
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field-group">
+            <span class="field-label he">גיל:</span>
+            <span class="field-label en">Age:</span>
+            <input class="sheet-input" data-field="age" placeholder="" style="max-width:80px;">
+          </div>
+          <div class="field-group">
+            <span class="field-label he">מין:</span>
+            <span class="field-label en">Gender:</span>
+            <input class="sheet-input" data-field="gender" placeholder="" style="max-width:80px;">
+          </div>
+          <div class="field-group">
+            <span class="field-label he">נטייה:</span>
+            <span class="field-label en">Alignment:</span>
+            <input class="sheet-input" data-field="alignment" placeholder="">
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field-group">
+            <span class="field-label he">דרגה:</span>
+            <span class="field-label en">Level:</span>
+            <input class="sheet-input" data-field="level" placeholder="" style="max-width:80px;">
+          </div>
+          <div class="field-group">
+            <span class="field-label he">נקודות ניסיון:</span>
+            <span class="field-label en">XP:</span>
+            <input class="sheet-input" data-field="xp" placeholder="">
+          </div>
+        </div>
+      </div>
+      <div style="clear:both;"></div>
+    </div><!-- end general info block -->
+
+    <!-- ===== ATTRIBUTES ===== -->
+    <div class="section-title">
+      <span class="he">תכונות</span><span class="en">Attributes</span>
+    </div>
+
+    <div style="overflow-x:auto;">
+    <table class="attributes-table" id="attrs-table">
+      <thead>
+        <tr>
+          <th><span class="he">תכונה</span><span class="en">Attribute</span></th>
+          <th><span class="he">ציון</span><span class="en">Score</span></th>
+          <th><span class="he">מתאים</span><span class="en">Suited</span></th>
+          <th><span class="he">פריצה</span><span class="en">Exceed</span></th>
+          <th><span class="he">התקפה</span><span class="en">AtkMod</span></th>
+          <th><span class="he">קליעים</span><span class="en">Missile</span></th>
+          <th><span class="he">מיומנות</span><span class="en">Skill</span></th>
+          <th><span class="he">דר"ש</span><span class="en">Lang</span></th>
+          <th><span class="he">נק"פ</span><span class="en">HPMod</span></th>
+        </tr>
+      </thead>
+      <tbody id="attrs-tbody">
+        <!-- Rows generated by JS -->
+      </tbody>
+    </table>
+    </div>
+
+    <!-- ===== COMBAT VALUES ===== -->
+    <div class="section-title" style="margin-top:20px;">
+      <span class="he">ערכי לחימה</span><span class="en">Combat Values</span>
+    </div>
+
+    <div class="combat-grid">
+      <div class="combat-box">
+        <div class="combat-box-label">קב"פ</div>
+        <div class="combat-box-value"><input class="combat-input" data-field="combat_qvp" placeholder="—"></div>
+      </div>
+      <div class="combat-box">
+        <div class="combat-box-label">נק"פ</div>
+        <div class="combat-box-value"><input class="combat-input" data-field="combat_nqp" placeholder="—"></div>
+      </div>
+      <div class="combat-box">
+        <div class="combat-box-label">דרג"ש</div>
+        <div class="combat-box-value"><input class="combat-input" data-field="combat_drgs" placeholder="—"></div>
+      </div>
+      <div class="combat-box">
+        <div class="combat-box-label he">תוסף התקפה</div>
+        <div class="combat-box-label en" style="background:transparent; color: var(--ink-faint); font-size:0.65rem;">Attack Bonus</div>
+        <div class="combat-box-value"><input class="combat-input" data-field="combat_atk_bonus" placeholder="—"></div>
+      </div>
+      <div class="combat-box">
+        <div class="combat-box-label he">נזק</div>
+        <div class="combat-box-label en" style="background:transparent; color: var(--ink-faint); font-size:0.65rem;">Damage</div>
+        <div class="combat-box-value"><input class="combat-input" data-field="combat_dmg1" placeholder="—"></div>
+      </div>
+      <div class="combat-box">
+        <div class="combat-box-label he">נזק (משני)</div>
+        <div class="combat-box-label en" style="background:transparent; color: var(--ink-faint); font-size:0.65rem;">Damage 2</div>
+        <div class="combat-box-value"><input class="combat-input" data-field="combat_dmg2" placeholder="—"></div>
+      </div>
+    </div>
+
+    <!-- ===== SAVING THROWS ===== -->
+    <div class="section-title">
+      <span class="he">גלגולי הצלה</span><span class="en">Saving Throws</span>
+    </div>
+    <div class="combat-grid">
+      <div class="combat-box">
+        <div class="combat-box-label he">לחשים</div>
+        <div class="combat-box-label en" style="background:transparent; color: var(--ink-faint); font-size:0.65rem;">Spells</div>
+        <div class="combat-box-value"><input class="combat-input" data-field="save_spells" placeholder="—"></div>
+      </div>
+      <div class="combat-box">
+        <div class="combat-box-label he">מוות ורעל</div>
+        <div class="combat-box-label en" style="background:transparent; color: var(--ink-faint); font-size:0.65rem;">Death/Poison</div>
+        <div class="combat-box-value"><input class="combat-input" data-field="save_death" placeholder="—"></div>
+      </div>
+      <div class="combat-box">
+        <div class="combat-box-label he">נשפת דרקון</div>
+        <div class="combat-box-label en" style="background:transparent; color: var(--ink-faint); font-size:0.65rem;">Dragon Breath</div>
+        <div class="combat-box-value"><input class="combat-input" data-field="save_dragon" placeholder="—"></div>
+      </div>
+      <div class="combat-box">
+        <div class="combat-box-label he">מלכודות וסכנות</div>
+        <div class="combat-box-label en" style="background:transparent; color: var(--ink-faint); font-size:0.65rem;">Traps/Hazards</div>
+        <div class="combat-box-value"><input class="combat-input" data-field="save_traps" placeholder="—"></div>
+      </div>
+    </div>
+
+    <!-- ===== WEAPONS TABLE ===== -->
+    <div class="section-title">
+      <span class="he">כלי נשק</span><span class="en">Weapons</span>
+    </div>
+    <div style="overflow-x:auto;">
+    <table class="weapons-table">
+      <thead>
+        <tr>
+          <th><span class="he">שם / תיאור</span><span class="en">Name/Desc</span></th>
+          <th><span class="he">תוסף התקפה</span><span class="en">Atk Bonus</span></th>
+          <th><span class="he">נזק</span><span class="en">Damage</span></th>
+          <th><span class="he">קצב אש</span><span class="en">RoF</span></th>
+          <th><span class="he">טווח</span><span class="en">Range</span></th>
+        </tr>
+      </thead>
+      <tbody id="weapons-tbody">
+        <!-- 5 rows generated by JS -->
+      </tbody>
+    </table>
+    </div>
+
+    <!-- ===== EQUIPMENT + ABILITIES ===== -->
+    <div class="two-col" style="margin-top: 20px;">
+      <div>
+        <div class="section-title">
+          <span class="he">ציוד נוסף</span><span class="en">Equipment</span>
+        </div>
+        <textarea class="sheet-textarea" data-field="equipment" rows="6"
+          placeholder="רשום ציוד, חפצים קסומים..."></textarea>
+      </div>
+      <div>
+        <div class="section-title">
+          <span class="he">יכולות מיוחדות</span><span class="en">Special Abilities</span>
+        </div>
+        <textarea class="sheet-textarea" data-field="abilities" rows="6"
+          placeholder="יכולות מיוחדות של הדמות..."></textarea>
+      </div>
+    </div>
+
+    <!-- ===== SPELLS ===== -->
+    <div style="margin-top: 20px;">
+      <div class="section-title">
+        <span class="he">לחשים</span><span class="en">Spells</span>
+      </div>
+      <textarea class="sheet-textarea" data-field="spells" rows="5"
+        placeholder="רשום לחשים ידועים..."></textarea>
+    </div>
+
+    <!-- ===== BOTTOM VALUES ===== -->
+    <div class="bottom-values">
+      <div class="bottom-value-box">
+        <div class="bottom-value-label">מ"נ</div>
+        <div class="bottom-value-num">
+          <input class="combat-input" data-field="mn" placeholder="—" style="font-size:1.4rem; width:80px;">
+        </div>
+      </div>
+      <div class="bottom-value-box">
+        <div class="bottom-value-label">מ"ב</div>
+        <div class="bottom-value-num">
+          <input class="combat-input" data-field="mb" placeholder="—" style="font-size:1.4rem; width:80px;">
+        </div>
+      </div>
+      <div class="bottom-value-box">
+        <div class="bottom-value-label">מ"ן</div>
+        <div class="bottom-value-num">
+          <input class="combat-input" data-field="men" placeholder="—" style="font-size:1.4rem; width:80px;">
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PAGE 2 SEPARATOR ===== -->
+    <div class="sheet-page-break"></div>
+
+    <!-- ===== BACKGROUND ===== -->
+    <div style="margin-top: 20px;">
+      <div class="section-title">
+        <span class="he">רקע</span><span class="en">Background</span>
+      </div>
+      <textarea class="sheet-textarea" data-field="background" rows="10"
+        placeholder="רשום את הרקע וסיפור הדמות..."></textarea>
+    </div>
+
+    <!-- ===== NOTES ===== -->
+    <div style="margin-top: 20px; margin-bottom: 40px;">
+      <div class="section-title">
+        <span class="he">הערות</span><span class="en">Notes</span>
+      </div>
+      <textarea class="sheet-textarea" data-field="notes" rows="6"
+        placeholder="הערות נוספות..."></textarea>
+    </div>
+
+  </div><!-- end sheet-page -->
+</div><!-- end screen-sheet -->
+
+<!-- ===== FIREBASE ===== -->
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import { getFirestore, collection, doc, getDocs, getDoc, addDoc, setDoc, deleteDoc, query, where, orderBy } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+import { getStorage, ref as storageRef, uploadBytes, getDownloadURL, deleteObject } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js';
+
+// ===== FIREBASE CONFIG =====
+const firebaseConfig = {
+  apiKey: "AIzaSyCy27jlLBU6j5rnVAFDP_YYxxfuL45UOec",
+  authDomain: "character-sheets-base.firebaseapp.com",
+  projectId: "character-sheets-base",
+  storageBucket: "character-sheets-base.firebasestorage.app",
+  messagingSenderId: "999812037775",
+  appId: "1:999812037775:web:7fa38bd9fad1b327b344fa"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const storage = getStorage(app);
+
+// ===== STATE =====
+let currentPlayer = '';
+let currentGroup = '';
+let currentCharId = null;
+let currentCharData = null;
+let isEditMode = false;
+let pendingDeleteId = null;
+let pendingDeleteImageUrl = null;
+
+// ===== ATTRIBUTE DEFINITIONS =====
+const ATTR_ROWS = [
+  { he: 'כוח', en: 'Strength', key: 'str' },
+  { he: 'זריזות', en: 'Dexterity', key: 'dex' },
+  { he: 'חוסן', en: 'Constitution', key: 'con' },
+  { he: 'תבונה', en: 'Intelligence', key: 'int' },
+  { he: 'חוכמה', en: 'Wisdom', key: 'wis' },
+  { he: 'כריזמה', en: 'Charisma', key: 'cha' }
+];
+const ATTR_COLS = [
+  { he: 'ציון', en: 'Score', key: 'score' },
+  { he: 'מתאים', en: 'Suited', key: 'suited' },
+  { he: 'פריצה', en: 'Exceed', key: 'exceed' },
+  { he: 'התקפה', en: 'AtkMod', key: 'atk' },
+  { he: 'קליעים', en: 'Missile', key: 'missile' },
+  { he: 'מיומנות', en: 'Skill', key: 'skill' },
+  { he: 'דר"ש', en: 'Lang', key: 'lang' },
+  { he: 'נק"פ', en: 'HPMod', key: 'hp' }
+];
+
+// ===== INIT =====
+function init() {
+  buildAttributesTable();
+  buildWeaponsTable();
+  setupThemeToggle();
+  setupLangToggle();
+  loadLoginFromStorage();
+
+  document.getElementById('login-btn').addEventListener('click', handleLogin);
+  document.getElementById('input-group-code').addEventListener('keydown', e => { if (e.key === 'Enter') handleLogin(); });
+  document.getElementById('input-player-name').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('input-group-code').focus(); });
+  document.getElementById('new-char-btn').addEventListener('click', createNewCharacter);
+  document.getElementById('logout-btn').addEventListener('click', handleLogout);
+  document.getElementById('sheet-back-btn').addEventListener('click', () => showScreen('dashboard'));
+  document.getElementById('edit-mode-btn').addEventListener('click', enterEditMode);
+  document.getElementById('save-btn').addEventListener('click', saveCharacter);
+  document.getElementById('confirm-delete-btn').addEventListener('click', executeDelete);
+  document.getElementById('cancel-delete-btn').addEventListener('click', () => document.getElementById('delete-modal').classList.remove('open'));
+
+  // image upload via click on placeholder/image
+  document.getElementById('image-placeholder').addEventListener('click', () => { if (isEditMode) triggerImageUpload(); });
+  document.getElementById('char-image-display').addEventListener('click', () => { if (isEditMode) triggerImageUpload(); });
+
+  showScreen('login');
+}
+
+function buildAttributesTable() {
+  const tbody = document.getElementById('attrs-tbody');
+  tbody.innerHTML = '';
+  ATTR_ROWS.forEach(attr => {
+    const tr = document.createElement('tr');
+    let html = `<td><span class="he">${attr.he}</span><span class="en">${attr.en}</span></td>`;
+    ATTR_COLS.forEach(col => {
+      html += `<td><input class="attr-input" data-field="attr_${attr.key}_${col.key}" placeholder=""></td>`;
+    });
+    tr.innerHTML = html;
+    tbody.appendChild(tr);
+  });
+  // Fix headers — show correct language
+  updateTableHeaders();
+}
+
+function updateTableHeaders() {
+  // CSS lang selectors handle visibility automatically
+}
+
+function buildWeaponsTable() {
+  const tbody = document.getElementById('weapons-tbody');
+  tbody.innerHTML = '';
+  for (let i = 0; i < 5; i++) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><input class="weapon-input" data-field="w${i}_name" placeholder=""></td>
+      <td><input class="weapon-input" data-field="w${i}_atk" placeholder="" style="width:70px;text-align:center;"></td>
+      <td><input class="weapon-input" data-field="w${i}_dmg" placeholder="" style="width:60px;text-align:center;"></td>
+      <td><input class="weapon-input" data-field="w${i}_rof" placeholder="" style="width:60px;text-align:center;"></td>
+      <td><input class="weapon-input" data-field="w${i}_range" placeholder="" style="width:70px;text-align:center;"></td>
+    `;
+    tbody.appendChild(tr);
+  }
+}
+
+// ===== SCREENS =====
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(`screen-${name}`).classList.add('active');
+  if (name === 'dashboard') {
+    loadCharacters();
+  }
+}
+
+// ===== THEME =====
+function setupThemeToggle() {
+  const btn = document.getElementById('theme-toggle');
+  const saved = localStorage.getItem('theme') || 'light';
+  document.body.dataset.theme = saved;
+  btn.textContent = saved === 'dark' ? '☀️' : '🌙';
+  btn.addEventListener('click', () => {
+    const next = document.body.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.body.dataset.theme = next;
+    localStorage.setItem('theme', next);
+    btn.textContent = next === 'dark' ? '☀️' : '🌙';
+  });
+}
+
+// ===== LANGUAGE =====
+function setupLangToggle() {
+  const btn = document.getElementById('lang-toggle');
+  const saved = localStorage.getItem('lang') || 'he';
+  setLang(saved);
+  btn.addEventListener('click', () => {
+    const next = document.body.dataset.lang === 'he' ? 'en' : 'he';
+    setLang(next);
+    localStorage.setItem('lang', next);
+  });
+}
+
+function setLang(lang) {
+  document.body.dataset.lang = lang;
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'he' ? 'rtl' : 'ltr';
+  document.getElementById('lang-toggle').textContent = lang === 'he' ? 'EN' : 'HE';
+  // refresh dashboard labels if visible
+  if (currentGroup) {
+    document.getElementById('dashboard-title').textContent = `${lang === 'he' ? 'קבוצה' : 'Group'}: ${currentGroup}`;
+    document.getElementById('dashboard-info').textContent = lang === 'he' ? `שחקן: ${currentPlayer}` : `Player: ${currentPlayer}`;
+  }
+  // refresh loading text
+  document.querySelector('.loading-text').textContent = lang === 'he' ? 'טוען...' : 'Loading...';
+}
+
+// ===== LOGIN =====
+function loadLoginFromStorage() {
+  const savedPlayer = localStorage.getItem('playerName');
+  const savedGroup = localStorage.getItem('groupCode');
+  if (savedPlayer) document.getElementById('input-player-name').value = savedPlayer;
+  if (savedGroup) document.getElementById('input-group-code').value = savedGroup;
+}
+
+async function handleLogin() {
+  const player = document.getElementById('input-player-name').value.trim();
+  const group = document.getElementById('input-group-code').value.trim();
+  const lang = document.body.dataset.lang;
+  if (!player || !group) {
+    showToast(lang === 'he' ? 'נא למלא שם שחקן וקוד קבוצה' : 'Please enter player name and group code', 'error');
+    return;
+  }
+  currentPlayer = player;
+  currentGroup = group;
+  localStorage.setItem('playerName', player);
+  localStorage.setItem('groupCode', group);
+  document.getElementById('dashboard-title').textContent = `${lang === 'he' ? 'קבוצה' : 'Group'}: ${group}`;
+  document.getElementById('dashboard-info').textContent = lang === 'he' ? `שחקן: ${player}` : `Player: ${player}`;
+  showScreen('dashboard');
+}
+
+function handleLogout() {
+  currentPlayer = '';
+  currentGroup = '';
+  showScreen('login');
+}
+
+// ===== LOAD CHARACTERS =====
+async function loadCharacters() {
+  showLoading(true);
+  try {
+    const q = query(collection(db, 'characters'), where('groupCode', '==', currentGroup));
+    const snapshot = await getDocs(q);
+    const chars = [];
+    snapshot.forEach(d => chars.push({ id: d.id, ...d.data() }));
+    renderCharacterCards(chars);
+  } catch (err) {
+    console.error(err);
+    showToast('שגיאה בטעינת דמויות', 'error');
+  } finally {
+    showLoading(false);
+  }
+}
+
+function renderCharacterCards(chars) {
+  const grid = document.getElementById('characters-grid');
+  if (chars.length === 0) {
+    grid.innerHTML = `<div class="empty-state">
+      <div class="empty-icon">📜</div>
+      <p class="he">אין דמויות בקבוצה זו עדיין.</p>
+      <p class="en">No characters in this group yet.</p>
+      <p class="he" style="font-size:0.85rem;">לחץ "דמות חדשה" כדי להתחיל!</p>
+      <p class="en" style="font-size:0.85rem;">Click "New Character" to start!</p>
+    </div>`;
+    return;
+  }
+  grid.innerHTML = chars.map(c => {
+    const isOwner = c.playerName === currentPlayer;
+    const imageHtml = c.imageUrl
+      ? `<div class="card-image"><img src="${c.imageUrl}" alt="${c.charName || ''}"></div>`
+      : `<div class="card-image">🧙</div>`;
+    return `
+      <div class="character-card" onclick="openCharSheet('${c.id}')">
+        ${imageHtml}
+        ${isOwner ? '<div class="card-owner-badge he">שלי</div><div class="card-owner-badge en">Mine</div>' : ''}
+        <div class="card-actions" onclick="event.stopPropagation()">
+          ${isOwner ? `
+            <button class="btn-card-action" onclick="openCharSheet('${c.id}', true)" title="ערוך">✏</button>
+            <button class="btn-card-action danger" onclick="confirmDelete('${c.id}', '${c.imageUrl || ''}')">🗑</button>
+          ` : ''}
+        </div>
+        <div class="card-body">
+          <div class="card-name">${c.charName || (document.body.dataset.lang === 'he' ? 'ללא שם' : 'Unnamed')}</div>
+          <div class="card-type">${c.charType || ''}</div>
+          <div class="card-meta">
+            <span>⚔ ${c.level ? (document.body.dataset.lang === 'he' ? `דרגה ${c.level}` : `Lvl ${c.level}`) : ''}</span>
+            <span>👤 ${c.playerName || ''}</span>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ===== OPEN CHARACTER SHEET =====
+window.openCharSheet = async function(id, editMode = false) {
+  showLoading(true);
+  try {
+    const docRef = doc(db, 'characters', id);
+    const snap = await getDoc(docRef);
+    if (!snap.exists()) { showToast('דמות לא נמצאה', 'error'); return; }
+    currentCharId = id;
+    currentCharData = { id, ...snap.data() };
+    populateSheet(currentCharData);
+    isEditMode = false;
+    const isOwner = currentCharData.playerName === currentPlayer;
+    setEditMode(editMode && isOwner);
+    if (isOwner) {
+      document.getElementById('edit-mode-btn').style.display = '';
+    } else {
+      document.getElementById('edit-mode-btn').style.display = 'none';
+      document.getElementById('save-btn').style.display = 'none';
+    }
+    showScreen('sheet');
+  } catch (err) {
+    console.error(err);
+    showToast('שגיאה בפתיחת דמות', 'error');
+  } finally {
+    showLoading(false);
+  }
+};
+
+function populateSheet(data) {
+  // All inputs/textareas with data-field
+  document.querySelectorAll('[data-field]').forEach(el => {
+    const key = el.dataset.field;
+    const val = data[key] !== undefined ? data[key] : '';
+    el.value = val;
+  });
+  // Image
+  if (data.imageUrl) {
+    document.getElementById('char-image-display').src = data.imageUrl;
+    document.getElementById('char-image-display').style.display = 'block';
+    document.getElementById('image-placeholder').style.display = 'none';
+  } else {
+    document.getElementById('char-image-display').style.display = 'none';
+    document.getElementById('image-placeholder').style.display = 'flex';
+  }
+}
+
+// ===== EDIT MODE =====
+function enterEditMode() {
+  setEditMode(true);
+}
+
+function setEditMode(val) {
+  isEditMode = val;
+  const sheet = document.getElementById('sheet-content');
+  if (val) {
+    sheet.classList.remove('read-mode');
+    document.getElementById('edit-mode-btn').style.display = 'none';
+    document.getElementById('save-btn').style.display = '';
+    document.getElementById('image-placeholder').style.cursor = 'pointer';
+    document.getElementById('char-image-display').style.cursor = 'pointer';
+  } else {
+    sheet.classList.add('read-mode');
+    document.getElementById('save-btn').style.display = 'none';
+    if (currentCharData && currentCharData.playerName === currentPlayer) {
+      document.getElementById('edit-mode-btn').style.display = '';
+    }
+    document.getElementById('image-placeholder').style.cursor = 'default';
+    document.getElementById('char-image-display').style.cursor = 'default';
+  }
+}
+
+// ===== CREATE NEW CHARACTER =====
+async function createNewCharacter() {
+  showLoading(true);
+  try {
+    const newChar = {
+      groupCode: currentGroup,
+      playerName: currentPlayer,
+      charName: '',
+      charType: '',
+      createdAt: Date.now()
+    };
+    const docRef = await addDoc(collection(db, 'characters'), newChar);
+    currentCharId = docRef.id;
+    currentCharData = { id: docRef.id, ...newChar };
+    populateSheet(currentCharData);
+    setEditMode(true);
+    document.getElementById('edit-mode-btn').style.display = 'none';
+    showScreen('sheet');
+  } catch (err) {
+    console.error(err);
+    showToast('שגיאה ביצירת דמות', 'error');
+  } finally {
+    showLoading(false);
+  }
+}
+
+// ===== SAVE CHARACTER =====
+async function saveCharacter() {
+  showLoading(true);
+  try {
+    const data = collectSheetData();
+    data.groupCode = currentGroup;
+    data.playerName = currentPlayer;
+    data.updatedAt = Date.now();
+    // Keep imageUrl if present
+    if (currentCharData && currentCharData.imageUrl) {
+      data.imageUrl = currentCharData.imageUrl;
+    }
+    await setDoc(doc(db, 'characters', currentCharId), data);
+    currentCharData = { id: currentCharId, ...data };
+    setEditMode(false);
+    showToast(document.body.dataset.lang === 'he' ? 'נשמר בהצלחה!' : 'Saved successfully!', 'success');
+  } catch (err) {
+    console.error(err);
+    showToast('שגיאה בשמירה', 'error');
+  } finally {
+    showLoading(false);
+  }
+}
+
+function collectSheetData() {
+  const data = {};
+  document.querySelectorAll('[data-field]').forEach(el => {
+    data[el.dataset.field] = el.value;
+  });
+  return data;
+}
+
+// ===== IMAGE UPLOAD =====
+window.triggerImageUpload = function() {
+  if (!isEditMode) return;
+  document.getElementById('image-upload').click();
+};
+
+window.handleImageUpload = async function(event) {
+  const file = event.target.files[0];
+  if (!file || !currentCharId) return;
+  const maxSize = 5 * 1024 * 1024;
+  if (file.size > maxSize) {
+    showToast(document.body.dataset.lang === 'he' ? 'קובץ גדול מדי (מקסימום 5MB)' : 'File too large (max 5MB)', 'error');
+    return;
+  }
+  showLoading(true);
+  try {
+    const path = `characters/${currentGroup}/${currentCharId}/portrait.${file.name.split('.').pop()}`;
+    const ref = storageRef(storage, path);
+    await uploadBytes(ref, file);
+    const url = await getDownloadURL(ref);
+    // Update in Firestore
+    const docRef = doc(db, 'characters', currentCharId);
+    const snap = await getDoc(docRef);
+    if (snap.exists()) {
+      await setDoc(docRef, { ...snap.data(), imageUrl: url });
+    }
+    if (currentCharData) currentCharData.imageUrl = url;
+    // Show in UI
+    document.getElementById('char-image-display').src = url;
+    document.getElementById('char-image-display').style.display = 'block';
+    document.getElementById('image-placeholder').style.display = 'none';
+    showToast(document.body.dataset.lang === 'he' ? 'תמונה הועלתה בהצלחה!' : 'Image uploaded!', 'success');
+  } catch (err) {
+    console.error(err);
+    showToast('שגיאה בהעלאת תמונה', 'error');
+  } finally {
+    showLoading(false);
+    event.target.value = '';
+  }
+};
+
+// ===== DELETE =====
+window.confirmDelete = function(id, imageUrl) {
+  pendingDeleteId = id;
+  pendingDeleteImageUrl = imageUrl;
+  document.getElementById('delete-modal').classList.add('open');
+};
+
+async function executeDelete() {
+  document.getElementById('delete-modal').classList.remove('open');
+  if (!pendingDeleteId) return;
+  showLoading(true);
+  try {
+    // Delete image from storage if exists
+    if (pendingDeleteImageUrl) {
+      try {
+        // Get path from URL - try to delete storage object
+        const ref = storageRef(storage, `characters/${currentGroup}/${pendingDeleteId}`);
+        await deleteObject(ref).catch(() => {}); // ignore if not found
+      } catch {}
+    }
+    await deleteDoc(doc(db, 'characters', pendingDeleteId));
+    pendingDeleteId = null;
+    pendingDeleteImageUrl = null;
+    showToast(document.body.dataset.lang === 'he' ? 'הדמות נמחקה' : 'Character deleted', 'success');
+    loadCharacters();
+  } catch (err) {
+    console.error(err);
+    showToast('שגיאה במחיקה', 'error');
+  } finally {
+    showLoading(false);
+  }
+}
+
+// ===== UTILITIES =====
+function showLoading(show) {
+  document.getElementById('loading').classList.toggle('show', show);
+}
+
+function showToast(msg, type = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast ${type}`;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ===== KICKOFF =====
+init();
+</script>
+</body>
+</html>
